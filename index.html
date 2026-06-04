@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор: Клотоида vs Кубическая парабола</title>
+    <!-- MathJax для красивых формул -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+    <!-- Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #eef2f5;
+            margin: 0;
+            padding: 24px 16px;
+            color: #1e2f3e;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
+            overflow: hidden;
+            padding: 20px 28px 32px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            margin: 0 0 0.2rem;
+            color: #1a4b6e;
+            border-left: 6px solid #e67e22;
+            padding-left: 20px;
+        }
+        .sub {
+            color: #4a627a;
+            margin-bottom: 28px;
+            margin-top: 6px;
+            font-size: 0.95rem;
+            padding-left: 26px;
+        }
+        .author-info {
+            background: #f0f4fa;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #1a4b6e;
+            text-align: center;
+        }
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: #f8fafd;
+            padding: 20px 24px;
+            border-radius: 28px;
+            margin-bottom: 32px;
+            align-items: flex-end;
+        }
+        .input-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: #1f4e6e;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 1rem;
+            border: 1px solid #cbdcec;
+            border-radius: 20px;
+            background: white;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .input-group input:focus {
+            border-color: #e67e22;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.2);
+        }
+        .hint {
+            font-size: 0.7rem;
+            color: #6f8faa;
+            margin-top: 5px;
+        }
+        button {
+            background: #1e5a7d;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            margin-top: 6px;
+        }
+        button:hover {
+            background: #e67e22;
+            transform: scale(1.01);
+        }
+        .results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 38px;
+        }
+        .card {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 22px 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e2edf7;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 1.5rem;
+        }
+        .speed {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 12px 0;
+            letter-spacing: -1px;
+        }
+        .clot .speed { color: #1f7b4d; }
+        .cubic .speed { color: #c13b0b; }
+        .badge {
+            font-size: 0.75rem;
+            background: #ecfdf5;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+            color: #0b5e42;
+            font-weight: 500;
+        }
+        .formula-math {
+            margin-top: 14px;
+            font-size: 0.9rem;
+            background: #f7f9fc;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .chart-container {
+            margin-top: 12px;
+            background: #fefefe;
+            padding: 16px;
+            border-radius: 28px;
+            border: 1px solid #e6edf4;
+        }
+        canvas {
+            max-height: 350px;
+            width: 100%;
+        }
+        .footnote {
+            font-size: 0.73rem;
+            color: #5d738b;
+            text-align: center;
+            margin-top: 28px;
+            border-top: 1px solid #dfe8f0;
+            padding-top: 18px;
+        }
+        .note-ai {
+            background: #f0f4fa;
+            padding: 16px 20px;
+            border-radius: 24px;
+            margin-top: 24px;
+            font-size: 0.85rem;
+            border-left: 5px solid #e67e22;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 16px; }
+            .speed { font-size: 2.3rem; }
+            .card h3 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📐 Переходные кривые: клотоида <span style="font-weight:400;">&</span> кубическая парабола</h1>
+    <div class="sub">Расчёт максимальной скорости по критерию рывка <em>j</em> (м/с³) и сравнению типов кривых</div>
+    
+    <div class="author-info">
+        👩‍🎓 <strong>Автор исследовательского проекта:</strong> Стрельцова Ксения, группа Д.9-25-2<br>
+        📚 «Сравнительный анализ переходных кривых: кубическая парабола и клотоида»
+    </div>
+
+    <div class="form-grid">
+        <div class="input-group">
+            <label>📏 Радиус круговой кривой <em>R</em> (м)</label>
+            <input type="number" id="radius" value="650" step="10">
+            <div class="hint">Характерно для горных участков (R = 300…1200 м)</div>
+        </div>
+        <div class="input-group">
+            <label>📐 Длина переходной кривой <em>L</em> (м)</label>
+            <input type="number" id="length" value="100" step="10">
+            <div class="hint">Отвод возвышения, L = 80…200 м</div>
+        </div>
+        <div class="input-group">
+            <label>⚡ Допустимый рывок <em>j<sub>доп</sub></em> (м/с³)</label>
+            <input type="number" id="jerk" value="0.5" step="0.05">
+            <div class="hint">0,5 — комфорт (пасс.), 0,3 — опасные грузы</div>
+        </div>
+        <div class="input-group">
+            <button id="calcBtn">⟳ Рассчитать скорость</button>
+        </div>
+    </div>
+
+    <div class="results">
+        <div class="card clot">
+            <h3>🌀 Клотоида (точная)</h3>
+            <div class="speed"><span id="speedClot">—</span> <span class="unit">км/ч</span></div>
+            <div class="badge">📈 \( \frac{dK}{ds} = \frac{1}{R\cdot L} = const \) → рывок постоянный</div>
+            <div class="formula-math">
+                \( v_{max} = \sqrt[3]{j \cdot R \cdot L} \)
+            </div>
+        </div>
+        <div class="card cubic">
+            <h3>📉 Кубическая парабола</h3>
+            <div class="speed"><span id="speedCubic">—</span> <span class="unit">км/ч</span></div>
+            <div class="badge">⚠️ скачок производной кривизны на границах → эмпирическое снижение ≈25%</div>
+            <div class="formula-math">
+                \( v_{куб} = 0.75 \cdot v_{кл} \)
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="speedChart" width="800" height="350" style="max-height: 350px;"></canvas>
+        <div style="text-align: center; font-size: 0.75rem; margin-top: 8px;">
+            📊 Зависимость \( v_{max} \) от радиуса \( R \) при \( L = 100 \) м, \( j = 0{,}5 \) м/с³
+        </div>
+    </div>
+
+    <div class="note-ai">
+        🤖 <strong>Нейросетевой ассистент:</strong> данный HTML/JS код создан с помощью языковой модели на основе
+        физико-математических соотношений из <strong>исследовательского проекта</strong> студентки группы Д.9-25-2 Стрельцовой Ксении.
+        MathJax обеспечивает корректное отображение формул (\( j = v^{3} \frac{dK}{ds} \), \( v_{max} = \sqrt[3]{jRL} \) и др.).
+        Калькулятор позволяет быстро оценить максимальную скорость для клотоиды и кубической параболы, сравнить выигрыш в скоростном режиме.
+    </div>
+    <div class="footnote">
+        * Формула (3.2): \( v_{кл} \, [м/с] = \sqrt[3]{j \cdot R \cdot L} \); перевод в км/ч: \( \times 3.6 \).<br>
+        Кубическая парабола: понижающий коэффициент 0,75 (обоснован в главе 3 — скачок \( dK/ds \) и опыт эксплуатации).<br>
+        📌 <strong>Автор проекта:</strong> Стрельцова Ксения, группа Д.9-25-2
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const radiusInput = document.getElementById('radius');
+        const lengthInput = document.getElementById('length');
+        const jerkInput = document.getElementById('jerk');
+        const calcBtn = document.getElementById('calcBtn');
+        const speedClotSpan = document.getElementById('speedClot');
+        const speedCubicSpan = document.getElementById('speedCubic');
+        
+        let chartInstance = null;
+
+        // расчёт и обновление интерфейса + график
+        function updateAll() {
+            let R = parseFloat(radiusInput.value);
+            let L = parseFloat(lengthInput.value);
+            let j = parseFloat(jerkInput.value);
+            
+            // защита от некорректного ввода
+            if (isNaN(R) || R <= 1) R = 650;
+            if (isNaN(L) || L <= 5) L = 100;
+            if (isNaN(j) || j <= 0) j = 0.5;
+            
+            R = Math.min(5000, Math.max(50, R));
+            L = Math.min(800, Math.max(20, L));
+            j = Math.min(3.0, Math.max(0.05, j));
+            
+            // скорость клотоиды (м/с) -> км/ч
+            const vClotMs = Math.cbrt(j * R * L);
+            const vClotKmh = vClotMs * 3.6;
+            const vCubicKmh = 0.75 * vClotKmh;
+            
+            speedClotSpan.textContent = vClotKmh.toFixed(1);
+            speedCubicSpan.textContent = vCubicKmh.toFixed(1);
+            
+            // обновить график: зависимость v(R) при L=100, j=0.5 (фиксированные для демонстрации)
+            const fixedL = 100;
+            const fixedJ = 0.5;
+            const radii = [];
+            for (let r = 200; r <= 2000; r += 50) radii.push(r);
+            
+            const clotCurve = radii.map(Rval => Math.cbrt(fixedJ * Rval * fixedL) * 3.6);
+            const cubicCurve = clotCurve.map(v => v * 0.75);
+            
+            const ctx = document.getElementById('speedChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: radii,
+                    datasets: [
+                        {
+                            label: 'Клотоида (v_max, км/ч)',
+                            data: clotCurve,
+                            borderColor: '#1f7b4d',
+                            backgroundColor: 'rgba(31,123,77,0.03)',
+                            borderWidth: 2.8,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            tension: 0.2,
+                            fill: false
+                        },
+                        {
+                            label: 'Кубическая парабола (v_max, км/ч)',
+                            data: cubicCurve,
+                            borderColor: '#c13b0b',
+                            backgroundColor: 'rgba(193,59,11,0.03)',
+                            borderWidth: 2.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            tension: 0.2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        tooltip: { mode: 'index', intersect: false },
+                        legend: { position: 'top', labels: { font: { size: 12 } } }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Радиус R (м)', font: { weight: 'bold', size: 12 } } },
+                        y: { title: { display: true, text: 'Максимальная скорость (км/ч)', font: { weight: 'bold', size: 12 } }, min: 0 }
+                    }
+                }
+            });
+        }
+        
+        calcBtn.addEventListener('click', updateAll);
+        radiusInput.addEventListener('input', updateAll);
+        lengthInput.addEventListener('input', updateAll);
+        jerkInput.addEventListener('input', updateAll);
+        
+        updateAll();
+    })();
+</script>
+</body>
+</html>
